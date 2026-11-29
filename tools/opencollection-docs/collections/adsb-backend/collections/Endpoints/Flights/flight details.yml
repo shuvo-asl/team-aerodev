@@ -53,9 +53,9 @@ examples:
               "origin": "HJJJ",
               "destination": "HSSS",
               "mtow": null,
-              "flight_start": "2026-11-29T07:46:57.893414+00:00",
-              "flight_end": "2026-11-29T08:51:24.55952+00:00",
-              "duration_seconds": 3866.666106,
+              "flight_start": null,
+              "flight_end": null,
+              "duration_seconds": null,
               "callsign": null,
               "icao24": null
             },
@@ -76,13 +76,13 @@ examples:
             },
             "events": [],
             "summary": {
-              "flight_duration_hours": 1.07,
+              "flight_duration_hours": null,
               "has_complete_trajectory": true,
               "is_live": false,
               "pod_status": null,
-              "final_speed_kmh": 740.78,
-              "final_speed_ms": 205.77,
-              "final_speed_knots": 399.98,
+              "final_speed_kmh": null,
+              "final_speed_ms": null,
+              "final_speed_knots": null,
               "final_bearing_degrees": 5.0,
               "final_bearing_compass": "N",
               "final_altitude_m": null,
@@ -280,6 +280,7 @@ docs: |-
   - Nothing is cached when no usable track exists.
   - When `info` changes `origin` / `destination`, a cached straight line is redrawn (or removed if the new route cannot be drawn). A cached FR24 track is never changed.
   - `segment_source` is `FR24` or `ROUTE_FALLBACK`. `flight.fr24_id` echoes the path id for every non-ADSB source.
+  - A `ROUTE_FALLBACK` track has no real times: `flight_start`, `flight_end`, `duration_seconds`, `flight_duration_hours` and `final_speed_*` are `null`. FR24 tracks keep their real times.
 
   #### 🔹 Responses
 
