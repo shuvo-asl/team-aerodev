@@ -1,0 +1,118 @@
+info:
+  name: live flight
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{url}}/flight/3c4f1a2b?source=fr24"
+  params:
+    - name: source
+      value: fr24
+      type: query
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: live FR24 flight (source=fr24)
+    description: The cached FR24 track is refetched when it is older than 20 seconds.
+    request:
+      url: "{{url}}/flight/3c4f1a2b?source=fr24"
+      method: GET
+      params:
+        - name: source
+          value: fr24
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "flight": {
+              "fr24_id": "3c4f1a2b",
+              "flight_state": "LIVE",
+              "flight_no": null,
+              "aircraft_type": null,
+              "aircraft_reg": null,
+              "operator": null,
+              "origin": null,
+              "destination": null,
+              "mtow": null,
+              "flight_start": "2026-11-01T10:00:00+00:00",
+              "flight_end": "2026-11-01T11:10:00+00:00",
+              "duration_seconds": 4200.0,
+              "callsign": null,
+              "icao24": null
+            },
+            "tracks": {
+              "segments": [
+                {
+                  "segment_source": "FR24",
+                  "segment_state": "LIVE",
+                  "track_path": {
+                    "type": "LineString",
+                    "coordinates": [[31.6, 4.87, 30000], [31.65, 9.55, 30000]]
+                  },
+                  "path_points_count": 2
+                }
+              ],
+              "total_segments": 1,
+              "total_points": 2
+            },
+            "events": [],
+            "summary": {
+              "flight_duration_hours": 1.17,
+              "has_complete_trajectory": true,
+              "is_live": true,
+              "pod_status": null,
+              "final_speed_kmh": 446.08,
+              "final_speed_ms": 123.91,
+              "final_speed_knots": 240.86,
+              "final_bearing_degrees": 0.6,
+              "final_bearing_compass": "N",
+              "final_altitude_m": 30000,
+              "final_position": {"longitude": 31.65, "latitude": 9.55}
+            }
+          }
+
+docs: |-
+  Details of a **live** flight. Same `source` / `info` rules and response shape as **flight details**, with `flight_state` / `segment_state` = `LIVE` and `summary.is_live` = `true`.
+
+  ---
+
+  #### 🔹 Path Parameters
+
+  | Name | Type | Description |
+  | --- | --- | --- |
+  | `id` | string | ICAO24 for ADSB, FR24 flight id for `fr24`, bane flight id for every other source |
+
+  #### 🔹 Query Parameters
+
+  | Name | Required | Description |
+  | --- | --- | --- |
+  | `source` | No | Missing or `adsb` = ADSB live flight. `fr24` / `non_adsb` = FR24 track. Any other source = straight-line route, FR24 never called |
+  | `info` | No | Non-ADSB only. Same token as **flight details** |
+  | `start_time` | No | ADSB only. Start of the flight to show |
+
+  #### 🔹 Refresh rules (non-ADSB)
+
+  - `fr24` / `non_adsb`: the cached FR24 track is refetched from FR24 when it is older than **20 seconds**.
+  - Every other source: the straight line is drawn once and only redrawn when `info` changes `origin` / `destination`. Never refreshed just for being old.
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `200 OK` | Flight returned |
+  | `400 Bad Request` | Missing id |
+  | `501 Not Implemented` | `NON_ADSB_TRACKING_ENABLED` is off, or `source=fr24`/`non_adsb` without `FR24_API_TOKEN` |
+  | `500 Internal Server Error` | Unexpected failure |

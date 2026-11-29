@@ -1,0 +1,291 @@
+info:
+  name: flight details
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{url}}/flight/details/48213?source=fpl&info=eyJmbGlnaHRfbm8iOiJYWTEyMyIsIm9yaWdpbiI6IkhKSkoiLCJkZXN0aW5hdGlvbiI6IkhTU1MifQ"
+  params:
+    - name: source
+      value: fpl
+      type: query
+    - name: info
+      value: eyJmbGlnaHRfbm8iOiJYWTEyMyIsIm9yaWdpbiI6IkhKSkoiLCJkZXN0aW5hdGlvbiI6IkhTU1MifQ
+      type: query
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: straight-line route (source=fpl)
+    description: Non-FR24 source. The id is the bane flight id; the route is drawn from origin/destination and FR24 is never called.
+    request:
+      url: "{{url}}/flight/details/48213?source=fpl&info=eyJmbGlnaHRfbm8iOiJYWTEyMyIsIm9yaWdpbiI6IkhKSkoiLCJkZXN0aW5hdGlvbiI6IkhTU1MifQ"
+      method: GET
+      params:
+        - name: source
+          value: fpl
+          type: query
+        - name: info
+          value: eyJmbGlnaHRfbm8iOiJYWTEyMyIsIm9yaWdpbiI6IkhKSkoiLCJkZXN0aW5hdGlvbiI6IkhTU1MifQ
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "flight": {
+              "fr24_id": "48213",
+              "flight_state": "END",
+              "flight_no": "XY123",
+              "aircraft_type": null,
+              "aircraft_reg": null,
+              "operator": null,
+              "origin": "HJJJ",
+              "destination": "HSSS",
+              "mtow": null,
+              "flight_start": "2026-11-29T07:46:57.893414+00:00",
+              "flight_end": "2026-11-29T08:51:24.55952+00:00",
+              "duration_seconds": 3866.666106,
+              "callsign": null,
+              "icao24": null
+            },
+            "tracks": {
+              "segments": [
+                {
+                  "segment_source": "ROUTE_FALLBACK",
+                  "segment_state": "END",
+                  "track_path": {
+                    "type": "LineString",
+                    "coordinates": [[31.6011, 4.8719, 0], [32.1286, 10.8114, 0], [32.2206, 11.8469, 0], [32.2342, 12.0005, 0]]
+                  },
+                  "path_points_count": 4
+                }
+              ],
+              "total_segments": 1,
+              "total_points": 4
+            },
+            "events": [],
+            "summary": {
+              "flight_duration_hours": 1.07,
+              "has_complete_trajectory": true,
+              "is_live": false,
+              "pod_status": null,
+              "final_speed_kmh": 740.78,
+              "final_speed_ms": 205.77,
+              "final_speed_knots": 399.98,
+              "final_bearing_degrees": 5.0,
+              "final_bearing_compass": "N",
+              "final_altitude_m": null,
+              "final_position": {"longitude": 32.2342, "latitude": 12.0005}
+            }
+          }
+  - name: FR24 track (source=fr24)
+    description: FR24-sourced flight. The id is the FR24 flight id; the track is fetched from FR24 once and cached.
+    request:
+      url: "{{url}}/flight/details/3c4f1a2b?source=fr24"
+      method: GET
+      params:
+        - name: source
+          value: fr24
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "flight": {
+              "fr24_id": "3c4f1a2b",
+              "flight_state": "END",
+              "flight_no": null,
+              "aircraft_type": null,
+              "aircraft_reg": null,
+              "operator": null,
+              "origin": null,
+              "destination": null,
+              "mtow": null,
+              "flight_start": "2026-11-01T10:00:00+00:00",
+              "flight_end": "2026-11-01T11:10:00+00:00",
+              "duration_seconds": 4200.0,
+              "callsign": null,
+              "icao24": null
+            },
+            "tracks": {
+              "segments": [
+                {
+                  "segment_source": "FR24",
+                  "segment_state": "END",
+                  "track_path": {
+                    "type": "LineString",
+                    "coordinates": [[31.6, 4.87, 30000], [31.65, 9.55, 30000]]
+                  },
+                  "path_points_count": 2
+                }
+              ],
+              "total_segments": 1,
+              "total_points": 2
+            },
+            "events": [],
+            "summary": {
+              "flight_duration_hours": 1.17,
+              "has_complete_trajectory": true,
+              "is_live": false,
+              "pod_status": null,
+              "final_speed_kmh": 446.08,
+              "final_speed_ms": 123.91,
+              "final_speed_knots": 240.86,
+              "final_bearing_degrees": 0.6,
+              "final_bearing_compass": "N",
+              "final_altitude_m": 30000,
+              "final_position": {"longitude": 31.65, "latitude": 9.55}
+            }
+          }
+  - name: no usable track
+    description: No FR24 track inside the FIR and no drawable origin/destination route. Nothing is cached; the flight is returned without segments.
+    request:
+      url: "{{url}}/flight/details/48214?source=tfm"
+      method: GET
+      params:
+        - name: source
+          value: tfm
+          type: query
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "flight": {
+              "fr24_id": "48214",
+              "flight_state": "END",
+              "flight_no": null,
+              "aircraft_type": null,
+              "aircraft_reg": null,
+              "operator": null,
+              "origin": null,
+              "destination": null,
+              "mtow": null,
+              "flight_start": null,
+              "flight_end": null,
+              "duration_seconds": null,
+              "callsign": null,
+              "icao24": null
+            },
+            "tracks": {"segments": [], "total_segments": 0, "total_points": 0},
+            "events": [],
+            "summary": {
+              "flight_duration_hours": null,
+              "has_complete_trajectory": false,
+              "is_live": false,
+              "pod_status": null,
+              "final_speed_kmh": null,
+              "final_speed_ms": null,
+              "final_speed_knots": null,
+              "final_bearing_degrees": null,
+              "final_bearing_compass": null,
+              "final_altitude_m": null,
+              "final_position": null
+            }
+          }
+  - name: non-ADSB tracking disabled
+    description: NON_ADSB_TRACKING_ENABLED is off. Applies to every non-ADSB source.
+    request:
+      url: "{{url}}/flight/details/48213?source=fpl"
+      method: GET
+      params:
+        - name: source
+          value: fpl
+          type: query
+    response:
+      status: 501
+      statusText: Not Implemented
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "Non-ADSB flight tracking is not enabled"
+          }
+  - name: FR24 not configured
+    description: source=fr24 (or non_adsb) while FR24_API_TOKEN is not set. Other sources still work.
+    request:
+      url: "{{url}}/flight/details/3c4f1a2b?source=fr24"
+      method: GET
+      params:
+        - name: source
+          value: fr24
+          type: query
+    response:
+      status: 501
+      statusText: Not Implemented
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "error": "FR24 flight tracking is not configured"
+          }
+
+docs: |-
+  Details of an **ended** flight: flight info, track segments, events and summary.
+
+  The `source` query parameter says what kind of flight it is and what `{id}` in the path means (TASK-615).
+
+  ---
+
+  #### 🔹 Path Parameters
+
+  | Name | Type | Description |
+  | --- | --- | --- |
+  | `id` | string | `flight_sector_id` for ADSB, FR24 flight id for `fr24`, bane flight id for every other source |
+
+  #### 🔹 Query Parameters
+
+  | Name | Required | Description |
+  | --- | --- | --- |
+  | `source` | No | Flight source. Missing or `adsb` = ADSB flight. Case does not matter |
+  | `info` | No | Non-ADSB only. base64url JSON of the flight's details (`flight_no`, `aircraft_type`, `aircraft_reg`, `operator`, `origin`, `destination`, `mtow`, `flight_start`, `callsign`, `icao24`). Cached for later views |
+
+  #### 🔹 Which track is served
+
+  | `source` | Track |
+  | --- | --- |
+  | missing, `adsb` | ADSB track from the flight sector (unchanged ADSB response) |
+  | `fr24`, `non_adsb` (legacy links) | FR24 track clipped to the South Sudan FIR; straight-line route if FR24 has no usable track |
+  | `fpl`, `fic`, `tfm`, `operator`, any other | Straight-line origin → destination route clipped to the FIR. **FR24 is never called** |
+
+  - A drawn track is cached under the path id and served from cache on later views.
+  - Nothing is cached when no usable track exists.
+  - When `info` changes `origin` / `destination`, a cached straight line is redrawn (or removed if the new route cannot be drawn). A cached FR24 track is never changed.
+  - `segment_source` is `FR24` or `ROUTE_FALLBACK`. `flight.fr24_id` echoes the path id for every non-ADSB source.
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `200 OK` | Flight returned (`tracks.segments` is empty when no track could be drawn) |
+  | `400 Bad Request` | Missing id |
+  | `501 Not Implemented` | `NON_ADSB_TRACKING_ENABLED` is off, or `source=fr24`/`non_adsb` without `FR24_API_TOKEN` |
+  | `500 Internal Server Error` | Unexpected failure |
