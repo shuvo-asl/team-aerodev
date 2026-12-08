@@ -1,0 +1,47 @@
+info:
+  name: get export
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{url}}/api/exports/<job-id>/"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  One export job of the active company. Replace `<job-id>` with the job's `id`.
+
+  #### 🔹 Response Fields (`data.result`)
+
+  | Field | Type | Description |
+  | --- | --- | --- |
+  | `id` | uuid | Job id |
+  | `category` | string | `invoice_pdf` or `invoice_xlsx` |
+  | `params` | object | e.g. `{"invoice_id": 1146}` |
+  | `status` | string | `pending`, `processing`, `completed`, `failed`, `expired` |
+  | `expired_reason` | string or null | `retention` (kept long enough), `replaced` (newer export), `source_changed` (invoice edited after export), or `null` when the file went missing from storage |
+  | `file_name` | string | e.g. `INV-1146.pdf` |
+  | `file_size` | int or null | Bytes |
+  | `error_message` | string or null | Message to show when `failed` |
+  | `requested_by` | object or null | `{"id", "name"}` |
+  | `created_at`, `started_at`, `completed_at` | datetime or null | `completed_at` is also set for `failed` (when it failed) |
+  | `expires_at` | datetime or null | `completed_at` + the company's current `export_retention_hours`; moves if that setting changes |
+  | `download_url` | string or null | `/api/exports/<id>/download/`, only when `completed` |
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `200 OK` | Job returned |
+  | `403 Forbidden` | No permission for this export's category |
+  | `404 Not Found` | No such job in the active company (`error`: `"Export not found."`) |
+
+  Files are kept for the company setting `export_retention_hours` (default 24, 1–720). A change applies at once, also to files already made.

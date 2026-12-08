@@ -1,0 +1,32 @@
+info:
+  name: download export
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{url}}/api/exports/<job-id>/download/"
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Streams the file as an attachment (`Content-Disposition: attachment; filename="INV-1146.pdf"`). Needs the same `Authorization` header as every other call, so the frontend fetches it as a blob.
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `200 OK` | File body |
+  | `403 Forbidden` | No permission for this export's category |
+  | `404 Not Found` | No such job in the active company (`error`: `"Export not found."`) |
+  | `409 Conflict` | Job is not `completed` yet (or failed) |
+  | `410 Gone` | File expired: retention ended, replaced by a newer export, the invoice changed, or the file went missing from storage |
+
+  Errors are JSON (`{"status": "failed", "message", "error", "errors"}`) even when the request asks for a blob.

@@ -1,0 +1,38 @@
+info:
+  name: latest exports
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{url}}/api/exports/latest/?categories=invoice_pdf,invoice_xlsx&invoice_id=1146"
+  params:
+    - name: categories
+      value: invoice_pdf,invoice_xlsx
+      type: query
+    - name: invoice_id
+      value: "1146"
+      type: query
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  The newest export job per category for one invoice, or `null` where there is none. Pages call it on load and poll it while a job is `pending` or `processing`.
+
+  `data.result` is an object keyed by category: `{"invoice_pdf": {job} | null, "invoice_xlsx": {job} | null}`.
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `200 OK` | Jobs returned |
+  | `400 Bad Request` | `categories` missing or unknown, bad `invoice_id`, or categories that point to different things |
+  | `403 Forbidden` | No `invoice.view_invoice` |
+  | `404 Not Found` | Invoice not in the active company (`error`: `"Invoice not found."`) |

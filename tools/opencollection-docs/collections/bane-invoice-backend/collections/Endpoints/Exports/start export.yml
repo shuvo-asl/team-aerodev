@@ -1,0 +1,49 @@
+info:
+  name: start export
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{url}}/api/exports/"
+  body:
+    type: json
+    data: |-
+      {
+          "category": "invoice_pdf",
+          "params": {"invoice_id": 1146}
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Starts a background export and answers at once with the job (TASK-640). Replaces `GET /api/generate-pdf-for-invoice/<id>/` and `GET /api/generate-xlsx-flight-report/<id>/`, which are removed.
+
+  Needs `invoice.view_invoice` and an active company in the token.
+
+  #### 🔹 Body
+
+  | Field | Type | Description |
+  | --- | --- | --- |
+  | `category` | string | `invoice_pdf` (invoice PDF) or `invoice_xlsx` (invoice flight report, Excel) |
+  | `params` | object | `{"invoice_id": <id>}` for both invoice categories |
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `202 Accepted` | New job created, `status` is `pending` |
+  | `200 OK` | An export of the same file is already running; that job is returned |
+  | `400 Bad Request` | Unknown category or bad params |
+  | `403 Forbidden` | No `invoice.view_invoice` |
+  | `404 Not Found` | Invoice not in the active company (`error`: `"Invoice not found."`) |
+
+  A new export replaces the previous file of the same invoice and category.
+  The job is in `data.result`; see **get export** for its fields.
