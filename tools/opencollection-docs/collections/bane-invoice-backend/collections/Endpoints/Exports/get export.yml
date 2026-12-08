@@ -33,7 +33,7 @@ docs: |-
   | `error_message` | string or null | Message to show when `failed` |
   | `requested_by` | object or null | `{"id", "name"}` |
   | `created_at`, `started_at`, `completed_at` | datetime or null | `completed_at` is also set for `failed` (when it failed) |
-  | `expires_at` | datetime or null | `completed_at` + the company's current `export_retention_hours`; moves if that setting changes |
+  | `expires_at` | datetime or null | `completed_at` + the company's `export_retention_hours` at that moment; fixed once set |
   | `download_url` | string or null | `/api/exports/<id>/download/`, only when `completed` |
 
   #### 🔹 Responses
@@ -44,4 +44,4 @@ docs: |-
   | `403 Forbidden` | No permission for this export's category |
   | `404 Not Found` | No such job in the active company (`error`: `"Export not found."`) |
 
-  Files are kept for the company setting `export_retention_hours` (default 24, 1–720). A change applies at once, also to files already made.
+  Files are kept for the company setting `export_retention_hours` (default 24, 1–720). A change applies to new exports only; files already made keep their `expires_at`.
