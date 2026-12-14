@@ -1,0 +1,86 @@
+info:
+  name: chart billing progress
+  type: http
+  seq: 24
+
+http:
+  method: GET
+  url: "{{url}}/api/dashboard/charts/billing-progress/?year=2026"
+  params:
+    - name: year
+      value: "2026"
+      type: query
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: |-
+  Billed vs unbilled flights per month (bar chart), January to December of one year.
+
+  TASK-698. Read-only. Scoped to the active company. The response is cached for 10 minutes per company and query.
+
+  ---
+
+  #### 🔹 Query Parameters
+
+  | Parameter | Type | Description | Required | Example |
+  | --- | --- | --- | --- | --- |
+  | `year` | integer | Year of the flights' date of operation. 2000–2100. | No (default this year) | `2026` |
+
+  #### 📝 Notes
+
+  - Billed: `billed`. Unbilled: `incomplete`, `ready_to_bill`, `billing` (a `billing` flight is on a draft invoice). `hold` and `void` are not counted.
+  - All 12 months are always returned; empty months are 0.
+  - `by_status` gives the per-status counts for tooltips.
+  - `available_years` lists the years that have flights, newest first, for the year dropdown.
+
+  ``` json
+  ✅ Successful Response
+  {
+    "status": "success",
+    "message": "Billing progress chart fetched successfully",
+    "data": {
+      "result": {
+        "year": 2026,
+        "available_years": [
+          2026,
+          2025
+        ],
+        "months": [
+          {
+            "month": 1,
+            "billed": 300,
+            "unbilled": 120,
+            "by_status": {
+              "incomplete": 80,
+              "ready_to_bill": 30,
+              "billing": 10,
+              "billed": 300
+            }
+          },
+          {
+            "month": 2,
+            "billed": 0,
+            "unbilled": 0,
+            "by_status": {
+              "incomplete": 0,
+              "ready_to_bill": 0,
+              "billing": 0,
+              "billed": 0
+            }
+          }
+        ],
+        "totals": {
+          "billed": 300,
+          "unbilled": 120
+        }
+      }
+    }
+  }
+  ```
