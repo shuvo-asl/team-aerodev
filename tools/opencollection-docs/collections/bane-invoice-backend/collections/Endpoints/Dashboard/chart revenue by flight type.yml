@@ -50,10 +50,9 @@ docs: |-
 
   #### 📝 Notes
 
-  - Revenue = invoice-line totals on invoices that are at least approved (`approve`, `sent`), placed by the invoice's billing period start. When that is empty, the earliest flight date on the invoice is used.
+  - Revenue = invoice-line totals on invoices that are at least approved (`approve`, `sent`), placed by each line's flight date (date of operation). Weeks add up to months and months to years.
   - Domestic is one bucket. `international_other` (e.g. `rnf`) appears only when it has revenue.
   - No currency conversion: each bucket lists its total per currency.
-  - `period=week` caution: monthly invoices start on the 1st, so the week containing the 1st shows that whole month's revenue and other weeks show none.
   - `percentage` is the share of revenue, and is `null` when the buckets are in more than one currency.
 
   ``` json

@@ -43,7 +43,7 @@ docs: |-
   | Parameter | Type | Description | Required | Example |
   | --- | --- | --- | --- | --- |
   | `origin` | string | `domestic` or `international`. Decides which flights' lines count, and so the currency. | **Yes** | `international` |
-  | `year` | integer | Year of the billing period start. 2000–2100. | **Yes** | `2026` |
+  | `year` | integer | Year of the flights' date of operation. 2000–2100. | **Yes** | `2026` |
   | `month` | integer | 1–12. When given, returns one month's totals per airline instead of the 12-month view. | No | `3` |
   | `limit` | integer | How many airlines before the rest go into others. 1–20. | No (default 5) | `5` |
 
