@@ -53,7 +53,7 @@ docs: |-
   - Revenue = invoice-line totals on invoices that are at least approved (`approve`, `sent`), counted in the period the flight was flown: a flight flown on 28 May is May revenue even if it was billed on the June invoice.
   - Domestic is one bucket. `international_other` (an international flight with no type, or a type like `rnf`) appears only when it has revenue, and is included in the percentages.
   - A flight with no origin (domestic/international) is left out of this chart.
-  - The flight's own status is not checked: a "billing in progress" flight on an approved invoice counts.
+  - Hold and void flights are never revenue, even on an approved invoice. A "billing in progress" flight on an approved invoice counts.
   - No currency conversion: each bucket lists its total per currency.
   - `percentage` is the share of revenue, and is `null` when the buckets are in more than one currency.
 
