@@ -35,7 +35,7 @@ settings:
 docs: |-
   Revenue split by flight type (pie chart): Domestic, International overfly / landing / takeoff.
 
-  TASK-698. Read-only. Scoped to the active company. The response is cached for 10 minutes per company and query.
+  TASK-698. Read-only. Scoped to the active company. The response is cached per company and query, and cleared as soon as the data behind it changes (10-minute safety net).
 
   ---
 
@@ -50,8 +50,10 @@ docs: |-
 
   #### 📝 Notes
 
-  - Revenue = invoice-line totals on invoices that are at least approved (`approve`, `sent`), placed by each line's flight date (date of operation). Weeks add up to months and months to years.
-  - Domestic is one bucket. `international_other` (e.g. `rnf`) appears only when it has revenue.
+  - Revenue = invoice-line totals on invoices that are at least approved (`approve`, `sent`), counted in the period the flight was flown: a flight flown on 28 May is May revenue even if it was billed on the June invoice.
+  - Domestic is one bucket. `international_other` (an international flight with no type, or a type like `rnf`) appears only when it has revenue, and is included in the percentages.
+  - A flight with no origin (domestic/international) is left out of this chart.
+  - The flight's own status is not checked: a "billing in progress" flight on an approved invoice counts.
   - No currency conversion: each bucket lists its total per currency.
   - `percentage` is the share of revenue, and is `null` when the buckets are in more than one currency.
 

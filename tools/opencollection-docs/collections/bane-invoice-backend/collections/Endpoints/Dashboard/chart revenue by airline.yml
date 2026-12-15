@@ -34,7 +34,7 @@ settings:
 docs: |-
   Invoiced revenue per airline (bar chart). Year view: 12 monthly bars stacked by the top airlines. Month view: one bar per airline.
 
-  TASK-698. Read-only. Scoped to the active company. The response is cached for 10 minutes per company and query.
+  TASK-698. Read-only. Scoped to the active company. The response is cached per company and query, and cleared as soon as the data behind it changes (10-minute safety net).
 
   ---
 
@@ -43,16 +43,17 @@ docs: |-
   | Parameter | Type | Description | Required | Example |
   | --- | --- | --- | --- | --- |
   | `origin` | string | `domestic` or `international`. Decides which flights' lines count, and so the currency. | **Yes** | `international` |
-  | `year` | integer | Year of the flights' date of operation. 2000–2100. | **Yes** | `2026` |
-  | `month` | integer | 1–12. When given, returns one month's totals per airline instead of the 12-month view. | No | `3` |
+  | `year` | integer | Year of the flights' date of operation. 2000–2100. Alone, it gives the 12-month view. | No (default this year) | `2026` |
+  | `month` | integer | 1–12. Gives one month's totals per airline instead of the 12-month view. | No (default this month when `year` is also absent) | `3` |
   | `limit` | integer | How many airlines before the rest go into others. 1–20. | No (default 5) | `5` |
 
   #### 📝 Notes
 
-  - Same revenue rules as *chart revenue by flight type*.
+  - Same revenue rules as *chart revenue by flight type*. A flight with no origin is left out (the `origin` choice can't place it).
   - `results` has one entry per currency; amounts in different currencies are never added together.
   - Year view: the top airlines are picked over the whole year, so `by_client` lists the same airlines (in `clients` order) every month; `others` is the rest of that month.
-  - Month view (with `month`): `clients` carries `amount` and `percentage`, plus `others`.
+  - Month view (with `month`, or with neither `year` nor `month`): `clients` carries `amount` and `percentage`, plus `others`.
+  - Defaults: no `year` and no `month` gives the current month; `month` alone uses the current year; `year` alone gives the 12-month view.
   - `operator_id` is the BAS client id. `name` is `null` when BAS has no answer.
 
   ``` json

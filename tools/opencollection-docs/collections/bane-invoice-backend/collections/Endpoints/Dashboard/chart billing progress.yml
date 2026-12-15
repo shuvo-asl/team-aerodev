@@ -23,7 +23,7 @@ settings:
 docs: |-
   Billed vs unbilled flights per month (bar chart), January to December of one year.
 
-  TASK-698. Read-only. Scoped to the active company. The response is cached for 10 minutes per company and query.
+  TASK-698. Read-only. Scoped to the active company. The response is cached per company and query, and cleared as soon as the data behind it changes (10-minute safety net).
 
   ---
 
@@ -35,10 +35,11 @@ docs: |-
 
   #### 📝 Notes
 
-  - Billed: `billed`. Unbilled: `incomplete`, `ready_to_bill`, `billing` (a `billing` flight is on a draft invoice). `hold` and `void` are not counted.
+  - **Billed** = the flight is on an invoice that is approved or sent (the same rule revenue uses). **Unbilled** = every other counted flight, including flights on draft invoices. Flight status does not decide this: a "billing in progress" flight is billed once its invoice is approved, and unbilled while it is still a draft.
+  - Counted flights: status `incomplete`, `ready_to_bill`, `billing` or `billed`. `hold` and `void` are not counted.
   - All 12 months are always returned; empty months are 0.
-  - `by_status` gives the per-status counts for tooltips.
-  - `available_years` lists the years that have flights, newest first, for the year dropdown.
+  - `by_status` splits each flight status into `billed` and `unbilled`, for tooltips.
+  - `available_years` lists the years that have counted flights, newest first, for the year dropdown.
 
   ``` json
   ✅ Successful Response
@@ -58,10 +59,22 @@ docs: |-
             "billed": 300,
             "unbilled": 120,
             "by_status": {
-              "incomplete": 80,
-              "ready_to_bill": 30,
-              "billing": 10,
-              "billed": 300
+              "incomplete": {
+                "billed": 0,
+                "unbilled": 80
+              },
+              "ready_to_bill": {
+                "billed": 0,
+                "unbilled": 30
+              },
+              "billing": {
+                "billed": 290,
+                "unbilled": 10
+              },
+              "billed": {
+                "billed": 10,
+                "unbilled": 0
+              }
             }
           },
           {
@@ -69,10 +82,22 @@ docs: |-
             "billed": 0,
             "unbilled": 0,
             "by_status": {
-              "incomplete": 0,
-              "ready_to_bill": 0,
-              "billing": 0,
-              "billed": 0
+              "incomplete": {
+                "billed": 0,
+                "unbilled": 0
+              },
+              "ready_to_bill": {
+                "billed": 0,
+                "unbilled": 0
+              },
+              "billing": {
+                "billed": 0,
+                "unbilled": 0
+              },
+              "billed": {
+                "billed": 0,
+                "unbilled": 0
+              }
             }
           }
         ],

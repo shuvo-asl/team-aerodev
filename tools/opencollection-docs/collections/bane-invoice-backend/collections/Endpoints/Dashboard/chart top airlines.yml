@@ -39,7 +39,7 @@ settings:
 docs: |-
   Top operating airlines by **number of flights** (pie chart).
 
-  TASK-698. Read-only. Scoped to the active company. The response is cached for 10 minutes per company and query.
+  TASK-698. Read-only. Scoped to the active company. The response is cached per company and query, and cleared as soon as the data behind it changes (10-minute safety net).
 
   ---
 
@@ -55,7 +55,7 @@ docs: |-
 
   #### 📝 Notes
 
-  - Counts flights with status `incomplete`, `ready_to_bill`, `billing` or `billed`, by date of operation. `hold` and `void` are not counted.
+  - Counts flights with status `incomplete`, `ready_to_bill`, `billing` (Billing in Progress) or `billed`, by date of operation. `hold` and `void` are not counted.
   - No origin filter: one list for all flights.
   - `percentage` is the share of `total_flights` (flights with an operator); slices plus `others` add up to exactly 100.0.
   - `operator_id` is the BAS client id. `name` is `null` when BAS has no answer.

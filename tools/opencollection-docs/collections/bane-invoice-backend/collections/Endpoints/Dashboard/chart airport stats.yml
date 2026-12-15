@@ -42,7 +42,7 @@ settings:
 docs: |-
   Flight movements at South Sudan airports (pie chart).
 
-  TASK-698. Read-only. Scoped to the active company. The response is cached for 10 minutes per company and query.
+  TASK-698. Read-only. Scoped to the active company. The response is cached per company and query, and cleared as soon as the data behind it changes (10-minute safety net).
 
   ---
 
@@ -61,6 +61,7 @@ docs: |-
 
   - A flight counts once for each end that is an SS airport: a domestic Juba→Wau flight counts for both. Overflights touch no SS airport and are not counted.
   - Same flight statuses as *chart top airlines* (`hold` and `void` not counted).
+  - `domestic` / `international` split each slice's movements by the flight's origin type, so the frontend can colour by it. A flight with no origin type counts only in `movement_count`.
   - `name` comes from BAS and is `null` when BAS is down.
 
   ``` json
@@ -72,24 +73,30 @@ docs: |-
       "result": {
         "start": "2026-12-01",
         "end": "2026-12-31",
-        "origin": "domestic",
+        "origin": null,
         "total_movements": 400,
         "slices": [
           {
             "icao": "HJJJ",
             "name": "JUBA INTERNATIONAL AIRPORT",
             "movement_count": 200,
+          "domestic": 150,
+          "international": 50,
             "percentage": 50.0
           },
           {
             "icao": "HJMK",
             "name": "MALAKAL INTERNATIONAL AIRPORT",
             "movement_count": 40,
+          "domestic": 40,
+          "international": 0,
             "percentage": 10.0
           }
         ],
         "others": {
           "movement_count": 160,
+          "domestic": 160,
+          "international": 0,
           "percentage": 40.0
         }
       }
