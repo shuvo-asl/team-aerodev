@@ -1,0 +1,104 @@
+info:
+  name: refresh airports
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{url}}/airports/refresh"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+examples:
+  - name: refreshed now
+    description: adsb re-read BAS straight away; `count` is the number of airports now in memory.
+    request:
+      url: "{{url}}/airports/refresh"
+      method: POST
+    response:
+      status: 200
+      statusText: OK
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "status": "ok",
+            "count": 6960
+          }
+  - name: scheduled (inside the cooldown)
+    description: A pull is running or ran less than AIRPORT_REFRESH_COOLDOWN_SECONDS ago. The request is folded into one trailing pull, so the change is still picked up.
+    request:
+      url: "{{url}}/airports/refresh"
+      method: POST
+    response:
+      status: 202
+      statusText: Accepted
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "status": "scheduled"
+          }
+  - name: BAS unreachable
+    description: adsb could not read BAS. The current airport list is kept; the caller (BAS) retries.
+    request:
+      url: "{{url}}/airports/refresh"
+      method: POST
+    response:
+      status: 502
+      statusText: Bad Gateway
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "status": "failed",
+            "error": "could not refresh airports from BAS"
+          }
+
+docs: |-
+  Makes **adsb-backend** re-read the airport list from BAS (`BAS_AIRPORTS_URL`, `GET /airports?all=true`) and update its in-memory copy without a restart (TASK-702).
+
+  **Called by BAS** after a commit that creates, changes or soft-deletes an airport (BAS `.env`: `ADSB_AIRPORT_REFRESH_URLS`). Call it by hand after editing the BAS `airport` table with raw SQL, which BAS cannot see.
+
+  No request body. No authentication, like `/fir-points/refresh`: the endpoint only makes adsb re-read BAS, never accepts airport data, and never returns internal error details.
+
+  ---
+
+  #### 🔹 What a refresh does
+
+  - Replaces the in-memory airport list (all BAS airports that have an ICAO code and coordinates; static fallback coordinates win over BAS), the South Sudan airport set and the `airspace.bg_airport` table.
+  - Airports deleted in BAS leave the list.
+  - Cached straight-line tracks (`track_source = ROUTE_FALLBACK`) that use an airport whose coordinates changed are redrawn. FR24 is never called.
+  - If BAS fails or returns no usable airport, the current list is kept.
+
+  Refreshes are at most one BAS pull per `AIRPORT_REFRESH_COOLDOWN_SECONDS` (default 10). adsb also re-reads BAS every `AIRPORT_SYNC_INTERVAL_HOURS` (default 24, `0` = off).
+
+  #### 🔹 Responses
+
+  | Status | Meaning |
+  | --- | --- |
+  | `200 OK` | Refreshed now. |
+  | `202 Accepted` | Scheduled: folded into one trailing pull (cooldown, or a pull is running). |
+  | `502 Bad Gateway` | BAS could not be read; the current list is kept. |
+  | `503 Service Unavailable` | Airport sync is not configured in this process. |
+
+  #### 🔹 Response Fields
+
+  | Field | Type | Description |
+  | --- | --- | --- |
+  | `status` | string | `ok`, `scheduled` or `failed` |
+  | `count` | integer | Only on `ok`: airports now in memory |
+  | `error` | string | Only on `failed`: generic message |
